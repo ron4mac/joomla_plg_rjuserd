@@ -1,43 +1,68 @@
 <?php
 /**
 * @package		plg_rjuserd
-* @copyright	Copyright (C) 2015-2024 RJCreations. All rights reserved.
+* @copyright	Copyright (C) 2015-2026 RJCreations. All rights reserved.
 * @license		GNU General Public License version 3 or later; see LICENSE.txt
-* @since		1.2.0
+* @since		1.3.2
 */
 namespace RJCreations\Plugin\System\Rjuserd\Extension;
 
 defined('_JEXEC') or die;
 
 use Joomla\CMS\Plugin\CMSPlugin;
-use Joomla\CMS\Filesystem\Folder;
+use Joomla\CMS\Event\User;
+use Joomla\CMS\Event\Model;
+use Joomla\Event\Event;
+use Joomla\Event\SubscriberInterface;
+use Joomla\Filesystem\Folder;
 
-class Rjuserd extends CMSPlugin
+class Rjuserd extends CMSPlugin implements SubscriberInterface
 {
 
-	public function onRjuserDatapath ()
+	public static function getSubscribedEvents (): array
+	{
+		return [
+			'onRjuserDatapath' => 'onRjuserDatapath',
+			'onRjuserDatapathD' => 'onRjuserDatapath',
+			'onUserAfterDelete' => 'onUserAfterDelete',
+			'onUserAfterDeleteGroup' => 'onUserAfterDeleteGroup'
+		];
+	}
+
+	// respond to both dispatched event and legacy triggerEvent
+	public function onRjuserDatapath (Event $event): void
+	{
+		if ($event) {
+			$basepath = trim($this->params->get('datapath', 'userstor'), '/');
+			if ($event->getName() == 'onRjuserDatapath') {
+				$event->setArgument('result', [$basepath]);
+			} else {
+				$event->setArgument('base', $basepath);
+			}
+		}
+	}
+
+	public function onRjuserDatapathL (): string
 	{
 		return trim($this->params->get('datapath', 'userstor'), '/');
 	}
 
-	public function onUserAfterDelete ($user, $success, $msg)
+	public function onUserAfterDelete (User\AfterDeleteEvent $event): void
 	{
-		if ($success) {
-			$this->_delFolder('/@' . $user['id']);
-		}
+		$user = $event->getUser();
+		$this->_delFolder('/@' . $user['id']);
 	}
 
-	public function onUserAfterDeleteGroup ($group, $success, $msg)
+	public function onUserAfterDeleteGroup (Model\AfterDeleteEvent $event): void
 	{
-		if ($success) {
-			$this->_delFolder('/_' . $group['id']);
-		}
+		$group = $event->getItem();
+		$this->_delFolder('/_' . $group->id);
 	}
 
 	private function _delFolder ($fold)
 	{
 		if ($this->params->get('usrdeldata', '0') == '1') {
-			$udf = JPATH_SITE .'/'. $this->onRjuserDatapath() . $fold;
+			$udf = JPATH_SITE .'/'. $this->params->get('datapath', 'userstor') . $fold;
 			if (Folder::exists($udf)) Folder::delete($udf);
 		}
 	}

@@ -2,12 +2,13 @@
 <extension type="plugin" group="system" method="upgrade">
 	<name>PLG_SYSTEM_RJUSERD</name>
 	<author>Ron Crans</author>
-	<creationDate>August 2026</creationDate>
+	<creationDate>December 2026</creationDate>
 	<copyright>(C) 2021-2026 RJCreations. All rights reserved.</copyright>
 	<license>GNU GPLv3 http://www.gnu.org/licenses/gpl.html</license>
 	<authorEmail>ron@rjconline.net</authorEmail>
 	<authorUrl>http://rjconline.net</authorUrl>
-	<version>1.3.0</version>
+	<version>1.3.2</version>
+	<updater jver="[4-6]\.[0-9]" pver="8.0" />
 	<description>PLG_SYSTEM_RJUSERD_XML_DESCRIPTION</description>
 	<namespace path="src">RJCreations\Plugin\System\Rjuserd</namespace>
 	<scriptfile>script.php</scriptfile>
